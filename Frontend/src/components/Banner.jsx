@@ -32,7 +32,7 @@ function Banner() {
   className="btn px-4 py-4"
   style={{ backgroundColor: "#ff1493", color: "black" }} // dark pink hex
 >
-  Search Here...
+  Get Started
 </button>
 
           </div>

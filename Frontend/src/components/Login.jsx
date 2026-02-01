@@ -1,6 +1,8 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 import { useForm } from "react-hook-form"
+import axios from 'axios'
+import { toast } from 'react-hot-toast';
 
 const Login = () => {
   const {
@@ -8,7 +10,39 @@ const Login = () => {
     handleSubmit,
     formState: { errors },
   } = useForm()
-  const onSubmit = (data) => console.log(data)
+  const onSubmit = async (data) => {
+  const userInfo = {
+    email: data.email,
+    password: data.password
+  };
+  
+  console.log(userInfo); // Log the data to check if it is being sent correctly
+  
+  await axios.post("http://localhost:4001/User/login", userInfo)
+    .then((response) => {
+        console.log(response.data);
+        if (response.data) {
+          toast.success('Successfully Logged In');
+          document.getElementById('my_modal_3').close();
+          setTimeout(() => {  
+            window.location.reload();
+            localStorage.setItem("Users", JSON.stringify(response.data.user));
+          }, 1000);
+          
+          
+        }
+        
+    })
+    .catch((error) => {
+        if(error.response){
+          console.log(error.response.data);
+           
+          toast.error("Login Error : " +error.response.data.message);
+          setTimeout(() => {  
+          }, 2000); 
+        }
+    });
+};
   return (
     <div><dialog id="my_modal_3" className="modal">
   <div className="modal-box">

@@ -1,18 +1,52 @@
 import React from 'react'
-import { Link } from 'react-router-dom'
-import { useForm } from "react-hook-form"
+import { Link, useNavigate, useLocation } from 'react-router-dom'
+import { set, useForm } from "react-hook-form"
 import Navbar from './Navbar'
 import Footer from './Footer'
+import axios from 'axios'
+import { toast } from 'react-hot-toast';
 
 
 
 const Signup = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const from = location.state?.from?.pathname || "/";
   const {
       register,
       handleSubmit,
       formState: { errors },
     } = useForm()
-    const onSubmit = (data) => console.log(data)
+    const onSubmit = async (data) => {
+  const userInfo = {
+    fullname: data.fullname,  // Or 'fullname' if you choose to change the backend
+    email: data.email,
+    password: data.password
+  };
+  
+  console.log(userInfo); // Log the data to check if it is being sent correctly
+  
+  await axios.post("http://localhost:4001/User/signup", userInfo)
+    .then((response) => {
+        console.log(response.data);
+        if (response.data) {
+          toast.success('Successfully Signed Up');
+           navigate(from, { replace: true });
+        }
+        setTimeout(() => {
+          window.location.reload();
+       localStorage.setItem("Users", JSON.stringify(response.data.user));
+        }, 3000);
+         
+    })
+    .catch((error) => {
+        if(error.response){
+          console.log(error.response.data);
+           toast.error("Signup Error : " +error.response.data.message);
+        }
+    });
+};
+   
   return (
     <>
     <Navbar />
@@ -32,9 +66,9 @@ const Signup = () => {
       <span>Name</span>
       <br />
       <input type="text" placeholder='Enter your name' className='w-80 px-3 py-1 border rounded-md outline-none'
-      {...register("text", { required: true })} />
+      {...register("fullname", { required: true })} />
       <br />
-      {errors.text  && <span className='text-sm text-red-500'>This field is required</span>}
+      {errors.fullname  && <span className='text-sm text-red-500'>This field is required</span>}
     </div>
         {/* Email */}
     <div className='mt-4 space-y-2'>
